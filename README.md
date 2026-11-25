@@ -33,7 +33,7 @@
 - F.A.T.E.完成度
 - 探索筆記
 
-插件設定可從插件安裝器開啟，或輸入聊天指令 `/scrollabletabs` 開關設定視窗。
+插件設定可從插件管理員開啟，或輸入聊天指令 `/scrollabletabs` 開關設定視窗。
 
 ## 與上游的差異
 
@@ -48,6 +48,10 @@
 | 空指標防護 | `AtkStage` / `RaptureAtkModule` / `RaptureAtkUnitManager` / 各 `Agent` 的 `Instance()` 全部補判空 | 這些在載入初期或特定情境會合法回 null，而解參考 null 是 AccessViolationException——.NET Core 的 corrupted-state exception，`try/catch` 攔不到。 |
 | 服務取得方式 | 改用 `[PluginService]` 屬性注入 | 上游在 `IAsyncDalamudPlugin.LoadAsync` 裡呼叫 `GetService<T>()`（Dalamud 內部是 sync-over-async）。API13 只有同步建構子，照搬會在載入執行緒上阻塞等 async。 |
 
+## 安裝
+
+`/xlsettings` 開「Dalamud 設定」→「試驗性功能」→「第三方插件倉庫」，加入 `https://raw.githubusercontent.com/ffxiv-tc-port/DalamudPluginsTC/main/repo.json` 並啟用、儲存，再到「插件管理員」（`/xlplugins`）安裝；同一個插件只裝這裡的版本，不要同時裝上游版。
+
 ## 建置
 
 ```
@@ -56,6 +60,4 @@ dotnet build -c Release ScrollableTabs/ScrollableTabs.csproj -p:DalamudLibPath=<
 
 ⚠️ 本 repo 只有 `ScrollableTabs.slnx`、沒有 `.sln`——`dotnet build ScrollableTabs.sln` 會報 MSB1009，看起來像 repo 壞了。直接建 `.csproj`。
 
-## 授權
-
-上游採用 AGPL-3.0（見 `LICENSE`），本移植版沿用。
+授權：AGPL-3.0（見 LICENSE）
