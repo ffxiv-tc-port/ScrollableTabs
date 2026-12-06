@@ -335,9 +335,12 @@ public static unsafe class ScrollHandlers
         if (!Services.Config.HandleFateProgress)
             return;
 
+        if (!addon->IsLoaded)
+            return;
+
         var tabIndex = GetTabIndex(addon->TabIndex, addon->TabCount, wheelState);
 
-        if (!addon->IsLoaded || addon->TabIndex == tabIndex)
+        if (addon->TabIndex == tabIndex)
             return;
 
         // fake event, so it can call SetEventIsHandled
@@ -754,8 +757,13 @@ public static unsafe class ScrollHandlers
         }
     }
 
+    // 分頁數 ≤ 0（資料還沒到、或計數來源不可靠）時回傳目前索引，讓呼叫端的「沒變就返回」生效；
+    // Math.Clamp 在上界小於下界時會擲 ArgumentException。
     private static int GetTabIndex(int currentTabIndex, int numTabs, int wheelState)
     {
+        if (numTabs <= 0)
+            return currentTabIndex;
+
         return Math.Clamp(currentTabIndex + wheelState, 0, numTabs - 1);
     }
 
