@@ -29,15 +29,59 @@ public partial class PluginConfig : IPluginConfiguration
             WriteIndented = true,
         };
 
-        var fileInfo = Services.PluginInterface.ConfigFile;
-        if (!fileInfo.Exists || fileInfo.Length < 2)
+        var path = Services.PluginInterface.ConfigFile.FullName;
+        if (!File.Exists(path))
             return new();
 
-        var json = File.ReadAllText(fileInfo.FullName);
-        if (JsonNode.Parse(json) is not JsonObject config)
-            return new();
+        string problem;
+        try
+        {
+            var json = File.ReadAllText(path);
+            if (json.AsSpan().Trim(" \t\r\n\0").IsEmpty)
+                problem = "內容是空的";
+            else if (JsonNode.Parse(json) is not JsonObject config)
+                problem = "內容不是 JSON 物件";
+            else if (config.Deserialize<PluginConfig>(SerializerOptions) is { } loaded)
+                return loaded;
+            else
+                problem = "解析結果是 null";
+        }
+        catch (Exception e)
+        {
+            problem = $"{e.GetType().Name}: {e.Message}";
+        }
 
-        return config.Deserialize<PluginConfig>(SerializerOptions) ?? new();
+        BackupUnreadable(path, problem);
+        return new();
+    }
+
+    // 讀壞時選 B（docs/architecture/templates/config-load-safety.md）：原檔逐位元組備份成 <檔名>.bad-<時間>，
+    // 同內容只留一份、既有備份不覆寫（CreateNew）；這次用預設值，之後勾任何選項會整份覆寫原檔。永不擲例外。
+    private static void BackupUnreadable(string path, string reason)
+    {
+        var name = Path.GetFileName(path);
+        try
+        {
+            var original = File.ReadAllBytes(path);
+            var dir = Path.GetDirectoryName(Path.GetFullPath(path))!;
+            foreach (var old in new DirectoryInfo(dir).EnumerateFiles(name + ".bad-*"))
+            {
+                if (old.Length == original.Length && File.ReadAllBytes(old.FullName).AsSpan().SequenceEqual(original))
+                {
+                    Services.PluginLog.Warning($"[設定] {name} 讀不懂（{reason}），這次全部設定使用預設值；相同內容已備份過（{old.Name}），不再另存。之後改任何設定都會用目前的值整份覆寫 {name}。");
+                    return;
+                }
+            }
+
+            var backup = Path.Combine(dir, $"{name}.bad-{DateTime.Now:yyyyMMdd-HHmmss-fff}");
+            using (var fs = new FileStream(backup, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                fs.Write(original);
+            Services.PluginLog.Warning($"[設定] {name} 讀不懂（{reason}），這次全部設定使用預設值；原檔已備份為 {Path.GetFileName(backup)}。之後改任何設定都會用目前的值整份覆寫 {name}。");
+        }
+        catch (Exception e)
+        {
+            Services.PluginLog.Warning($"[設定] {name} 讀不懂（{reason}），這次全部設定使用預設值；備份原檔失敗（{e.GetType().Name}: {e.Message}）。之後改任何設定都會用目前的值整份覆寫 {name}。");
+        }
     }
 
     public void Save()
