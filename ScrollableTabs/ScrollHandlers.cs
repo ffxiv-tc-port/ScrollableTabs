@@ -449,9 +449,9 @@ public static unsafe class ScrollHandlers
             }
             else
             {
-                UpdateTabController((AtkUnitBase*)addon, &addon->TabController, true, wheelState);
+                var changed = UpdateTabController((AtkUnitBase*)addon, &addon->TabController, true, wheelState);
 
-                if (!allowFavoritesSwitch)
+                if (!changed || !allowFavoritesSwitch)
                     return;
 
                 Services.PluginLog.Information("[ScrollableTabs] 送出未驗證的 addon 命令碼 0x40B（無人島寵物：更新清單）");
@@ -715,18 +715,20 @@ public static unsafe class ScrollHandlers
         addon->ExpansionsDropDownList->SelectItem(tabIndex);
     }
 
-    private static void UpdateTabController(AtkUnitBase* addon, TabController* tabController, bool isEnabled, int wheelState)
+    // 回傳分頁索引有沒有改變。
+    private static bool UpdateTabController(AtkUnitBase* addon, TabController* tabController, bool isEnabled, int wheelState)
     {
         if (!isEnabled)
-            return;
+            return false;
 
         var tabIndex = GetTabIndex(tabController->TabIndex, tabController->TabCount, wheelState);
 
         if (tabController->TabIndex == tabIndex)
-            return;
+            return false;
 
         tabController->TabIndex = tabIndex;
         InvokeTabCallback(tabController, tabIndex, addon, "UpdateTabController");
+        return true;
     }
 
     // 台服加固：TabController.CallbackFunction 是原生函式指標；呼叫 null 函式指標是 AccessViolationException，try/catch 攔不到。
