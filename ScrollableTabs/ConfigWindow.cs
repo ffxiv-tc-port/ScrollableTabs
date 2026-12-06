@@ -55,6 +55,14 @@ public class ConfigWindow : Window, IDisposable
         _commandInfo.HelpMessage = t("ConfigWindow.CommandHelpMessage");
     }
 
+    // Window 繪製前會把 Size 再乘一次 GlobalScale，而 GetFontSize() 已含 GlobalScale ⇒ 這裡先除掉；
+    // 要在 PreDraw 算（建構子沒有 ImGui context）。16＝Dalamud 出廠字級。
+    public override void PreDraw()
+    {
+        var side = 500 * ImGui.GetFontSize() / 16 / ImGuiHelpers.GlobalScale;
+        Size = new Vector2(side, side);
+    }
+
     public override void Draw()
     {
         var config = Services.Config;
@@ -171,13 +179,15 @@ public class ConfigWindow : Window, IDisposable
             if (!string.IsNullOrEmpty(title))
                 ImGui.TextColored(Vector4.One, title);
 
+            var scale = ImGui.GetFontSize() / 16;
+
             ImGui.GetWindowDrawList().AddText(
-                UiBuilder.IconFont, 12 * ImGuiHelpers.GlobalScale,
-                ImGui.GetCursorScreenPos() + new Vector2(2 * ImGuiHelpers.GlobalScale),
+                UiBuilder.IconFont, 12 * scale,
+                ImGui.GetCursorScreenPos() + new Vector2(2 * scale),
                 ColorText700,
                 FontAwesomeIcon.ExternalLinkAlt.ToIconString());
 
-            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 20 * ImGuiHelpers.GlobalScale);
+            ImGui.SetCursorPosX(ImGui.GetCursorPosX() + 20 * scale);
 
             ImGui.TextColored(ColorText700, url);
         }
