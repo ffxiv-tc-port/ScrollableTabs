@@ -498,7 +498,11 @@ public static unsafe class ScrollHandlers
         if (numberArrays == null || stringArrays == null)
             return;
 
+        // IntArray[0] 是分頁索引這件事沒對台服驗證；超出分頁範圍就不處理，免得往錯的方向找、陣列越界。
         var currentTab = numberArray->IntArray[0];
+        if (currentTab < 0 || currentTab >= addon->Tabs.Length)
+            return;
+
         var newTab = currentTab;
 
         var enableStates = new bool[addon->Tabs.Length];
