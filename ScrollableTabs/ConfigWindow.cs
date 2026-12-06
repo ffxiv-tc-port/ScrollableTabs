@@ -153,7 +153,6 @@ public class ConfigWindow : Window, IDisposable
         if (result)
         {
             Services.Config.Save();
-            Services.Config.RaiseConfigOptionChanged(fieldName);
         }
 
         return result;

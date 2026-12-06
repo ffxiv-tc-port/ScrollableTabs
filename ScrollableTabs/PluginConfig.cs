@@ -3,12 +3,11 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
-using Dalamud.Configuration;
 using Dalamud.Utility;
 
 namespace ScrollableTabs;
 
-public partial class PluginConfig : IPluginConfiguration
+public partial class PluginConfig
 {
     [JsonIgnore]
     public const int CURRENT_CONFIG_VERSION = 1;
@@ -18,8 +17,6 @@ public partial class PluginConfig : IPluginConfiguration
 
     [JsonIgnore]
     public static JsonSerializerOptions? SerializerOptions { get; private set; }
-
-    public event Action<string>? ConfigOptionChanged;
 
     public static PluginConfig Load()
     {
@@ -102,11 +99,6 @@ public partial class PluginConfig : IPluginConfiguration
         {
             Services.PluginLog.Error(e, "Error saving config");
         }
-    }
-
-    public void RaiseConfigOptionChanged(string fieldName)
-    {
-        ConfigOptionChanged?.Invoke(fieldName);
     }
 }
 
