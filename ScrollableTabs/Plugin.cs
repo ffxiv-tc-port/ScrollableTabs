@@ -5,6 +5,7 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 using FFXIVClientStructs.FFXIV.Client.System.Input;
 using FFXIVClientStructs.FFXIV.Client.UI;
+using FFXIVClientStructs.FFXIV.Component.GUI;
 
 namespace ScrollableTabs;
 
@@ -72,12 +73,31 @@ public unsafe class Plugin : IDalamudPlugin
         if (wheelState == 0)
             return;
 
+        if (!IsLoadedAndReady(atkModule, hoveredUnitBase))
+            return;
+
         wheelState = Math.Clamp(wheelState, -1, 1);
 
         if (!Services.Config.Invert)
             wheelState = -wheelState;
 
         ScrollHandlers.Handle(hoveredUnitBase, wheelState);
+    }
+
+    // IntersectingAddon 是上一個 tick 留下的裸指標（插件 Update 在遊戲 tick 之前跑），視窗可能已在那之後釋放。
+    // 解參考前先確認它仍在 AllLoadedUnitsList（只比指標值、不解參考），再判 IsReady。
+    private static bool IsLoadedAndReady(RaptureAtkModule* atkModule, AtkUnitBase* unitBase)
+    {
+        var units = &atkModule->RaptureAtkUnitManager.AtkUnitManager.AllLoadedUnitsList;
+        var entries = units->Entries;
+        var count = Math.Min((int)units->Count, entries.Length);
+        for (var i = 0; i < count; i++)
+        {
+            if (entries[i].Value == unitBase)
+                return unitBase->IsReady;
+        }
+
+        return false;
     }
 
     public class PluginWindowSystem : WindowSystem, IDisposable
