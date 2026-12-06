@@ -27,11 +27,6 @@ public static class Localization
             { "en", "Visit the original (upstream) repository by Haselnussbomber" },
             { "tw", "前往上游原作者 Haselnussbomber 的儲存庫" }
         },
-        ["ConfigWindow.SponsorLink.Tooltip"] = new() {
-            { "en", "Support me on GitHub Sponsors" },
-            { "de", "Unterstütze mich auf GitHub Sponsors" },
-            { "tw", "在 GitHub Sponsors 上贊助原作者" }
-        },
         ["ConfigWindow.CommandHelpMessage"] = new() {
             { "en", "Opens the configuration window" },
             { "de", "Öffnet das Konfigurationsfenster" },

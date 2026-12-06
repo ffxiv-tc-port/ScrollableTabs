@@ -118,10 +118,6 @@ public class ConfigWindow : Window, IDisposable
         ImGui.Text("•");
         ImGui.SameLine();
         DrawLink("Upstream", t("ConfigWindow.UpstreamLink.Tooltip"), "https://github.com/Haselnussbomber/ScrollableTabs");
-        ImGui.SameLine();
-        ImGui.Text("•");
-        ImGui.SameLine();
-        DrawLink("Sponsor", t("ConfigWindow.SponsorLink.Tooltip"), "https://github.com/sponsors/Haselnussbomber");
 
         var version = Assembly.GetExecutingAssembly().GetName().Version;
         if (version != null)
